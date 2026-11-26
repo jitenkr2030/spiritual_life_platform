@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% block title %}Bhajan Music Streaming{% endblock %}
+{% block content %}
+<h1>Bhajan & Devotional Music</h1>
+<form method="get" style="display:flex;gap:10px;margin-bottom:20px">
+  <input type="text" name="deity" value="{{ deity }}" placeholder="Filter by deity (Krishna, Shiv, Ram, Hanuman)...">
+  <button class="btn" type="submit">Filter</button>
+</form>
+
+<div id="player-bar" class="card" style="display:none;margin-bottom:20px;background:#321f17;color:white">
+  <div id="now-playing" style="font-weight:700;margin-bottom:8px"></div>
+  <audio id="audio-el" controls style="width:100%"></audio>
+  <pre id="lyrics-box" style="white-space:pre-wrap;font-family:inherit;color:#ffead2;margin-top:10px;font-size:13px"></pre>
+</div>
+
+<div class="grid">
+  {% for tr in tracks %}
+  <div class="card">
+    <span class="pill">{{ tr.category }}</span>{% if tr.deity %}<span class="pill">{{ tr.deity }}</span>{% endif %}
+    <h3>{{ tr.title }}</h3>
+    <p class="muted">{{ tr.artist.stage_name }} · {{ tr.language }} · Plays: <span id="plays-{{ tr.id }}">{{ tr.play_count }}</span></p>
+    <button class="btn" onclick="playTrack({{ tr.id }}, '{{ tr.title|escapejs }}', '{{ tr.lyrics|escapejs }}')">▶ Play</button>
+    <button class="btn btn-dark" onclick="favTrack({{ tr.id }})">♥ Favorite</button>
+  </div>
+  {% empty %}<p class="muted">No tracks available.</p>{% endfor %}
+</div>
+
+<h2>Verified Bhajan Singers & DJs</h2>
+<div class="grid">
+  {% for a in artists %}
+  <div class="card">
+    <span class="pill">{% if a.is_dj %}Bhajan DJ{% else %}{{ a.artist_type|title }}{% endif %}</span>
+    <h3>{{ a.stage_name }}</h3>
+    <p class="muted">{{ a.languages }} · Booking Fee: ₹{{ a.booking_fee }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function playTrack(id, title, lyrics){
+  const res = await apiPost(`/api/tracks/${id}/play/`, {});
+  const bar = document.getElementById('player-bar');
+  bar.style.display = 'block';
+  document.getElementById('now-playing').innerText = 'Now Playing: ' + title;
+  document.getElementById('lyrics-box').innerText = lyrics || 'Lyrics not provided.';
+  const audio = document.getElementById('audio-el');
+  if(res.data.stream_url){ audio.src = res.data.stream_url; audio.play().catch(()=>{}); }
+  if(res.data.play_count !== undefined){ document.getElementById(`plays-${id}`).innerText = res.data.play_count; }
+}
+async function favTrack(id){
+  const res = await apiPost(`/api/tracks/${id}/favorite/`, {});
+  alert(res.ok ? (res.data.favorited ? 'Added to favorites!' : 'Removed from favorites.') : 'Please login first.');
+}
+</script>
+{% endblock %}

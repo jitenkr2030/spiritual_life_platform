@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Bhajan Clubbing & Devotional Events{% endblock %}
+{% block content %}
+<h1>Bhajan Clubbing & Devotional Events</h1>
+<div class="grid">
+  {% for e in events %}
+  <div class="card">
+    <span class="pill">{{ e.category }}</span>
+    <h3>{{ e.title }}</h3>
+    <p class="muted">{{ e.venue.name }}, {{ e.venue.city }} · {{ e.starts_at|date:"d M Y H:i" }}</p>
+    <p>{{ e.description|truncatewords:22 }}</p>
+    {% for tt in e.ticket_types.all %}
+      <div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px;display:flex;justify-content:space-between;align-items:center">
+        <span><strong>{{ tt.name }}</strong> (₹{{ tt.price }} · {{ tt.remaining }} left)</span>
+        <button class="btn" onclick="buyTicket({{ tt.id }})">Book</button>
+      </div>
+    {% endfor %}
+  </div>
+  {% empty %}<p class="muted">No published events yet.</p>{% endfor %}
+</div>
+<div id="ticket-msg"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function buyTicket(ticketTypeId){
+  const res = await apiPost('/api/event-tickets/', {ticket_type: ticketTypeId, quantity: 1});
+  const el = document.getElementById('ticket-msg');
+  if(res.ok){
+    el.innerHTML = `<div class="card"><strong>Ticket Booked!</strong> Code: <code>${res.data.ticket_code}</code> · QR Token: <code>${res.data.qr_token}</code></div>`;
+  } else {
+    el.innerHTML = `<div class="card" style="color:#a00">${res.data.detail || 'Please login to buy tickets.'}</div>`;
+  }
+}
+</script>
+{% endblock %}

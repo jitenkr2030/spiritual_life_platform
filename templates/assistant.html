@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% block title %}AI Spiritual Assistant{% endblock %}
+{% block content %}
+<h1>AI Spiritual & Yatra Planner</h1>
+<p class="muted">Ask for weekend temple tours, budget planning, temple timings, bhajan suggestions, or upcoming events.</p>
+<div class="card">
+  <div id="chat-log" style="min-height:220px;max-height:420px;overflow-y:auto;margin-bottom:14px;padding:10px;background:#fffaf2;border-radius:10px"></div>
+  <div style="display:flex;gap:10px">
+    <input id="prompt-input" type="text" style="flex:1" placeholder='Try: "I live in Delhi and want to visit Krishna temples this weekend with budget 3000"'>
+    <button class="btn" onclick="sendChat()">Ask AI</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let convId = null;
+async function sendChat(){
+  const inp = document.getElementById('prompt-input');
+  const text = inp.value.trim();
+  if(!text) return;
+  const log = document.getElementById('chat-log');
+  log.innerHTML += `<p><strong>You:</strong> ${text}</p>`;
+  inp.value = '';
+  const res = await apiPost('/api/assistant/chat/', {prompt: text, conversation_id: convId});
+  if(res.ok){
+    convId = res.data.conversation_id;
+    log.innerHTML += `<pre style="white-space:pre-wrap;font-family:inherit;background:#fff;padding:10px;border-radius:8px;border:1px solid #eadfce">${res.data.reply}</pre>`;
+  } else {
+    log.innerHTML += `<p style="color:#a00">${res.data.detail || 'Error contacting assistant.'}</p>`;
+  }
+  log.scrollTop = log.scrollHeight;
+}
+</script>
+{% endblock %}

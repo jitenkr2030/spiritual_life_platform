@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Temple Directory & Darshan{% endblock %}
+{% block content %}
+<h1>Temple Directory & Darshan Services</h1>
+<form method="get" style="display:flex;gap:10px;margin-bottom:20px">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search temple, city, or deity...">
+  <button class="btn" type="submit">Find Temples</button>
+</form>
+<div class="grid">
+  {% for t in temples %}
+  <div class="card">
+    <span class="pill">{{ t.deity|default:"Sacred Shrine" }}</span>
+    <h3>{{ t.name }}</h3>
+    <p class="muted">{{ t.city }}, {{ t.state }} · Queue: <strong>{{ t.queue_status }}</strong></p>
+    <p>{{ t.description|truncatewords:24 }}</p>
+    <p style="font-size:13px"><strong>Hours:</strong> {{ t.opening_hours|default:"See temple schedule" }}</p>
+    {% if t.schedules.all %}
+      <ul style="padding-left:18px;font-size:13px">
+        {% for sc in t.schedules.all|slice:":3" %}
+          <li>{{ sc.title }}: {{ sc.start_time }} - {{ sc.end_time }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if t.official_booking_url %}<a class="btn" href="{{ t.official_booking_url }}" target="_blank">Official Portal</a>{% endif %}
+    {% if t.live_stream_url %}<a class="btn btn-dark" href="{{ t.live_stream_url }}" target="_blank">Live Darshan</a>{% endif %}
+  </div>
+  {% empty %}<p class="muted">No temples found.</p>{% endfor %}
+</div>
+{% endblock %}

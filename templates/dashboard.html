@@ -1,5 +1,46 @@
 {% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
-<h1>Platform dashboard</h1><p class="muted">Signed in as {{ request.user.username }}. Operational counts across the platform.</p>
-<div class="grid">{% for label,count in counts.items %}<div class="card"><div class="muted">{{ label }}</div><div style="font-size:32px;font-weight:800">{{ count }}</div></div>{% endfor %}</div>
-<p>For full data administration, use the Django Admin. For integrations and customer-facing workflows, use the REST API endpoints.</p><a class="btn" href="/admin/">Open administration</a>
+<h1>Platform Dashboard</h1>
+<p class="muted">Signed in as <strong>{{ request.user.username }}</strong> · Role: <span class="pill">{{ profile.get_role_display }}</span> · Loyalty Points: <strong>{{ loyalty.points }}</strong> · Referral Code: <code>{{ profile.referral_code }}</code></p>
+
+<div class="grid">
+  {% for label,count in counts.items %}
+  <div class="card"><div class="muted">{{ label }}</div><div style="font-size:28px;font-weight:800">{{ count }}</div></div>
+  {% endfor %}
+</div>
+
+<h2>My Tour Bookings</h2>
+{% if my_bookings %}
+<table>
+  <tr><th>Ref</th><th>Package</th><th>Passengers</th><th>Seats</th><th>Amount</th><th>Status</th></tr>
+  {% for b in my_bookings %}
+  <tr><td>{{ b.booking_reference }}</td><td>{{ b.departure.package.title }}</td><td>{{ b.passenger_count }}</td><td>{{ b.selected_seats }}</td><td>₹{{ b.amount }}</td><td><span class="pill">{{ b.status }}</span></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No tour bookings yet. <a href="/tours/">Explore weekend tours</a>.</p>{% endif %}
+
+<h2>My Event Tickets</h2>
+{% if my_tickets %}
+<table>
+  <tr><th>Code</th><th>Event</th><th>Type</th><th>Qty</th><th>Amount</th><th>Status</th></tr>
+  {% for t in my_tickets %}
+  <tr><td>{{ t.ticket_code }}</td><td>{{ t.event.title }}</td><td>{{ t.ticket_type.name }}</td><td>{{ t.quantity }}</td><td>₹{{ t.total_amount }}</td><td><span class="pill">{{ t.status }}</span></td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No event tickets yet. <a href="/events/">Browse Bhajan Clubbing</a>.</p>{% endif %}
+
+<h2>My Marketplace Orders</h2>
+{% if my_orders %}
+<table>
+  <tr><th>Order #</th><th>Total</th><th>Status</th><th>Tracking</th></tr>
+  {% for o in my_orders %}
+  <tr><td>{{ o.order_number }}</td><td>₹{{ o.total }}</td><td><span class="pill">{{ o.status }}</span></td><td>{{ o.tracking_number|default:"Preparing" }}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">No marketplace orders yet.</p>{% endif %}
+
+<p style="margin-top:24px">
+  <a class="btn" href="/assistant/">AI Yatra Planner</a>
+  <a class="btn btn-dark" href="/api/admin/analytics/">Admin BI JSON</a>
+  <a class="btn btn-dark" href="/admin/">Django Admin</a>
+</p>
 {% endblock %}

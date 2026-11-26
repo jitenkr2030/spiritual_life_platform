@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% block title %}Spiritual Marketplace & Seva Donations{% endblock %}
+{% block content %}
+<h1>Spiritual Marketplace & Devotional Store</h1>
+<div class="grid">
+  {% for p in products %}
+  <div class="card">
+    <span class="pill">{{ p.category }}</span>{% if p.is_prasad %}<span class="pill">Temple Prasad</span>{% endif %}
+    <h3>{{ p.name }}</h3>
+    <p class="muted">{{ p.seller.store_name }} · Stock: {{ p.stock }}</p>
+    <p><strong>₹{{ p.price }}</strong></p>
+    <button class="btn" onclick="addToCart({{ p.id }})">Add to Cart</button>
+  </div>
+  {% empty %}<p class="muted">No products listed yet.</p>{% endfor %}
+</div>
+
+<div class="card" style="margin:20px 0">
+  <h3>Quick Cart Checkout</h3>
+  <input id="ship-addr" type="text" placeholder="Enter delivery address..." style="width:65%">
+  <button class="btn" onclick="checkoutCart()">Place Order</button>
+  <div id="order-msg" style="margin-top:10px"></div>
+</div>
+
+<h2>Donations, Gau Seva & Annadan</h2>
+<div class="grid">
+  {% for c in campaigns %}
+  <div class="card">
+    <span class="pill">{{ c.get_category_display }}</span>
+    <h3>{{ c.title }}</h3>
+    <p class="muted">{{ c.organization }}</p>
+    <p>Raised: <strong>₹{{ c.raised_amount }}</strong> / ₹{{ c.target_amount }}</p>
+    <button class="btn" onclick="donate({{ c.id }})">Donate ₹501</button>
+  </div>
+  {% empty %}<p class="muted">No active campaigns.</p>{% endfor %}
+</div>
+<div id="don-msg"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function addToCart(pid){
+  const res = await apiPost('/api/cart/', {product: pid, quantity: 1});
+  alert(res.ok ? 'Added to cart!' : (res.data.detail || 'Please login first.'));
+}
+async function checkoutCart(){
+  const addr = document.getElementById('ship-addr').value;
+  const res = await apiPost('/api/cart/checkout/', {shipping_address: addr});
+  const el = document.getElementById('order-msg');
+  el.innerHTML = res.ok ? `Order Confirmed: <code>${res.data.order_number}</code> · Total ₹${res.data.total}` : `<span style="color:#a00">${res.data.detail || 'Checkout failed.'}</span>`;
+}
+async function donate(cid){
+  const res = await apiPost('/api/donations/', {campaign: cid, amount: 501});
+  const el = document.getElementById('don-msg');
+  el.innerHTML = res.ok ? `<div class="card"><strong>Thank you!</strong> 80G Receipt: <code>${res.data.receipt_number}</code></div>` : `<div class="card" style="color:#a00">${res.data.detail || 'Please login to donate.'}</div>`;
+}
+</script>
+{% endblock %}

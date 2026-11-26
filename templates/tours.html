@@ -1,0 +1,65 @@
+{% extends "base.html" %}{% block title %}Spiritual Tours & Weekend Darshan{% endblock %}
+{% block content %}
+<h1>Spiritual Tours & Weekend Darshan</h1>
+<form method="get" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search temple, destination, package...">
+  <input type="text" name="departure_city" value="{{ selected_city }}" placeholder="Departure city (e.g. Delhi)">
+  <select name="category">
+    <option value="">All categories</option>
+    <option value="weekend" {% if selected_category == "weekend" %}selected{% endif %}>Weekend</option>
+    <option value="pilgrimage" {% if selected_category == "pilgrimage" %}selected{% endif %}>Pilgrimage</option>
+    <option value="jyotirlinga" {% if selected_category == "jyotirlinga" %}selected{% endif %}>Jyotirlinga</option>
+    <option value="char_dham" {% if selected_category == "char_dham" %}selected{% endif %}>Char Dham</option>
+    <option value="festival" {% if selected_category == "festival" %}selected{% endif %}>Festival</option>
+  </select>
+  <button class="btn" type="submit">Search Tours</button>
+</form>
+
+<div class="grid">
+  {% for p in packages %}
+  <div class="card">
+    <div><span class="pill">{{ p.get_category_display }}</span>{% if p.ladies_only %}<span class="pill">Ladies Only</span>{% endif %}{% if p.senior_friendly %}<span class="pill">Senior Friendly</span>{% endif %}</div>
+    <h3>{{ p.title }}</h3>
+    <p class="muted">{{ p.description|truncatewords:24 }}</p>
+    <p><strong>₹{{ p.base_price }}</strong> / adult · From <strong>{{ p.departure_city }}</strong> · {{ p.bus_type }}</p>
+    <p class="muted" style="font-size:13px">{{ p.darshan_arrangements }}</p>
+    {% with dep=p.departures.first %}
+      {% if dep %}
+        <p style="font-size:13px">Next Departure: <strong>{{ dep.departure_at|date:"d M Y H:i" }}</strong> · Seats left: <strong>{{ dep.available_seats }}</strong></p>
+        <button class="btn" onclick="bookTour({{ dep.id }}, '{{ p.title|escapejs }}')">Quick Book (1 Seat)</button>
+      {% else %}
+        <span class="muted">Departures updating soon</span>
+      {% endif %}
+    {% endwith %}
+  </div>
+  {% empty %}<p class="muted">No tour packages found.</p>{% endfor %}
+</div>
+
+{% if services %}
+<h2>Complete Travel Marketplace (Bus, Train, Flight, Hotel, Helicopter, Guides)</h2>
+<div class="grid">
+  {% for s in services %}
+  <div class="card">
+    <span class="pill">{{ s.get_service_type_display }}</span>
+    <h3>{{ s.title }}</h3>
+    <p class="muted">{{ s.provider_name }} · {{ s.origin }} → {{ s.destination }}</p>
+    <p><strong>₹{{ s.price }}</strong> · ★ {{ s.rating }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+<div id="booking-msg" style="margin-top:16px"></div>
+{% endblock %}
+{% block scripts %}
+<script>
+async function bookTour(depId, title){
+  const res = await apiPost('/api/bookings/', {departure: depId, adult_count: 1, passenger_details:[{name:'Devotee Guest'}]});
+  const el = document.getElementById('booking-msg');
+  if(res.ok){
+    el.innerHTML = `<div class="card"><strong>Booking Created!</strong> Reference: <code>${res.data.booking_reference}</code> · Status: ${res.data.status} · Amount: ₹${res.data.amount}</div>`;
+  } else {
+    el.innerHTML = `<div class="card" style="color:#a00">${res.data.detail || 'Please login to book.'}</div>`;
+  }
+}
+</script>
+{% endblock %}

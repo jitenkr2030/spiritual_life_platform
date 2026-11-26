@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% block title %}Spiritual Community & Yatra Groups{% endblock %}
+{% block content %}
+<h1>Devotee Community & Find Your Yatra Group</h1>
+
+<h2>Find Your Yatra Group</h2>
+<div class="grid">
+  {% for tg in yatra_groups %}
+  <div class="card">
+    {% if tg.verified_trip %}<span class="pill">Verified Trip</span>{% endif %}
+    <h3>{{ tg.title }}</h3>
+    <p class="muted">{{ tg.origin_city }} → {{ tg.destination }} · {{ tg.travel_date }}</p>
+    <p>{{ tg.description|truncatewords:20 }}</p>
+    <button class="btn" onclick="joinYatra({{ tg.id }})">Join Yatra Group</button>
+  </div>
+  {% empty %}<p class="muted">No yatra groups yet.</p>{% endfor %}
+</div>
+
+<h2>Devotional Feed</h2>
+<div class="grid">
+  {% for p in posts %}
+  <div class="card">
+    <span class="pill">{{ p.get_post_type_display }}</span>
+    <p><strong>{{ p.author.username }}</strong> {% if p.location %}· {{ p.location }}{% endif %}</p>
+    <p>{{ p.text }}</p>
+    <button class="btn btn-dark" onclick="reactPost({{ p.id }})">🙏 Pranam (<span id="likes-{{ p.id }}">{{ p.likes_count }}</span>)</button>
+  </div>
+  {% empty %}<p class="muted">No community posts yet.</p>{% endfor %}
+</div>
+
+{% if challenges %}
+<h2>Spiritual Challenges</h2>
+<div class="grid">
+  {% for ch in challenges %}
+  <div class="card">
+    <h3>{{ ch.title }}</h3>
+    <p class="muted">{{ ch.target_days }} days · Reward: {{ ch.reward_points }} pts</p>
+    <p>{{ ch.description }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+async function joinYatra(id){
+  const res = await apiPost(`/api/travel-groups/${id}/join/`, {});
+  alert(res.ok ? `Joined yatra group! Members: ${res.data.member_count}` : (res.data.detail || 'Login required.'));
+}
+async function reactPost(id){
+  const res = await apiPost(`/api/posts/${id}/react/`, {reaction_type:'pranam'});
+  if(res.ok){ document.getElementById(`likes-${id}`).innerText = res.data.likes_count; }
+  else { alert('Please login to react.'); }
+}
+</script>
+{% endblock %}
