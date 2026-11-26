@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1>Platform dashboard</h1><p class="muted">Signed in as {{ request.user.username }}. Operational counts across the platform.</p>
+<div class="grid">{% for label,count in counts.items %}<div class="card"><div class="muted">{{ label }}</div><div style="font-size:32px;font-weight:800">{{ count }}</div></div>{% endfor %}</div>
+<p>For full data administration, use the Django Admin. For integrations and customer-facing workflows, use the REST API endpoints.</p><a class="btn" href="/admin/">Open administration</a>
+{% endblock %}

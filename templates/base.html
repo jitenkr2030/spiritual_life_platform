@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Spiritual Life{% endblock %}</title><style>
+:root{--ink:#211b18;--muted:#71665e;--brand:#9a4c18;--gold:#e7b95b;--bg:#fffaf2;--card:#fff;--line:#eadfce}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 Inter,system-ui,Arial;color:var(--ink);background:var(--bg)}
+header{background:#321f17;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;margin-right:14px}.brand{font-weight:800;font-size:21px;color:#ffd98b}
+main{max-width:1180px;margin:auto;padding:32px 20px}.hero{padding:50px 34px;border-radius:22px;background:linear-gradient(120deg,#49291d,#9a4c18);color:white}
+.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.1;margin:0 0 14px}.hero p{max-width:700px;color:#ffead2}
+.btn{display:inline-block;background:#e9b95d;color:#2a1b12;padding:11px 18px;border-radius:9px;text-decoration:none;font-weight:700;margin:8px 8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:22px 0}
+.card{background:white;border:1px solid var(--line);padding:20px;border-radius:15px}.muted{color:var(--muted)}h2{margin-top:34px}
+footer{padding:30px 5%;background:#321f17;color:#f8e7d1;margin-top:40px}
+input,select,textarea{padding:10px;border:1px solid #d8cbbb;border-radius:7px;max-width:100%}
+</style></head><body><header><a class="brand" href="/">ॐ Spiritual Life</a><nav><a href="/">Home</a><a href="/admin/">Admin</a><a href="/api/">API</a>{% if user.is_authenticated %}<a href="/dashboard/">Dashboard</a><a href="/accounts/logout/">Logout</a>{% else %}<a href="/accounts/login/">Login</a>{% endif %}</nav></header><main>{% block content %}{% endblock %}</main><footer>Spiritual Life Platform · Travel · Celebrate · Connect · Experience</footer></body></html>
